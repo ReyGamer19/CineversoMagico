@@ -6495,9 +6495,20 @@ const handleEditClick = (movie: Movie) => {
     <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-green-500 selection:text-black overflow-x-hidden pb-24 lg:pb-0">
       <script dangerouslySetInnerHTML={{ __html: TV_GUARD_JS }} />
       <style dangerouslySetInnerHTML={{ __html: LEGACY_CSS }} />
+      <script dangerouslySetInnerHTML={{ __html: "try{var d=new Date(),m=d.getMonth();if(m===11||(m===0&&d.getDate()<=6)||/[?&]navidad\\b/.test(location.search))document.documentElement.setAttribute('data-xmas','1')}catch(e){}" }} />
+      <style dangerouslySetInnerHTML={{ __html: "[data-xmas='1'] .cv-splash-hat{display:block !important}" }} />
       {showSplash && (
         <div className="cv-splash" style={{ opacity: splashFade ? 0 : 1 }} aria-hidden="true">
-          <img src="/icons/icon-512.png" alt="" className="cv-splash-logo" />
+          <span style={{ position: "relative", display: "inline-block" }}>
+            <img src="/icons/icon-512.png" alt="" className="cv-splash-logo" />
+            <span className="cv-splash-hat" style={{ display: "none", position: "absolute", top: -36, left: -28, width: 92, height: 74, transform: "rotate(-14deg)", pointerEvents: "none" }}>
+              <svg aria-hidden="true" viewBox="0 0 40 32" width="92" height="74" style={{ animation: "cvPop .9s cubic-bezier(.2,.9,.3,1.3) .3s both", filter: "drop-shadow(0 4px 6px rgba(0,0,0,.5))" }}>
+                <path d="M4 24 C8 10 18 3 30 5 C34 6 37 10 36 15 C32 11 26 11 22 14 C18 17 17 21 18 24 Z" fill="#dc2626" />
+                <rect x="2" y="22" width="20" height="7" rx="3.5" fill="#f8fafc" />
+                <circle cx="36" cy="16" r="3.6" fill="#f8fafc" />
+              </svg>
+            </span>
+          </span>
           <div className="cv-splash-name">Cineverso Mágico</div>
           <div className="cv-splash-bar"><i /></div>
         </div>
@@ -6830,9 +6841,9 @@ const handleEditClick = (movie: Movie) => {
                     @keyframes cvFall { 0% { transform: translate3d(0,-102%,0); } 100% { transform: translate3d(0,6%,0); } }
                     @keyframes cvSway { 0%,100% { transform: translate3d(-14px,0,0); } 50% { transform: translate3d(14px,0,0); } }
                   `}</style>
-                  {Array.from({ length: tvMode ? 16 : 32 }).map((_, i) => {
+                  {Array.from({ length: tvMode ? 12 : 26 }).map((_, i) => {
                     const near = i % 3 === 0;
-                    const size = near ? 9 + ((i * 7) % 6) : 5 + ((i * 5) % 4);
+                    const size = near ? 16 + ((i * 7) % 8) : 9 + ((i * 5) % 5); // cv-copos-grandes
                     const fall = near ? 11 + ((i * 3) % 5) : 17 + ((i * 7) % 8);
                     return (
                       <span
@@ -6845,9 +6856,9 @@ const handleEditClick = (movie: Movie) => {
                           style={{
                             width: size,
                             height: size,
-                            background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.55) 45%, rgba(255,255,255,0) 72%)",
-                            filter: near ? "blur(0.6px)" : "none",
-                            opacity: near ? 0.9 : 0.6,
+                            background: "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.85) 35%, rgba(255,255,255,0) 70%)",
+                            filter: near ? "blur(1px)" : "none",
+                            opacity: near ? 0.95 : 0.75,
                             animation: "cvSway " + (3 + (i % 4)) + "s ease-in-out " + -(i % 5) + "s infinite",
                           }}
                         />
