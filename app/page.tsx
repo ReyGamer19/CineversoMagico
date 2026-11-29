@@ -6541,32 +6541,6 @@ const handleEditClick = (movie: Movie) => {
         </div>
       )}
       {/* Navegación Superior Optimizada para Smart TV */}
-      {xmas && !isPlaying && (
-        <>
-          <style>{`
-            @keyframes cvSnowFall { 0% { transform: translate3d(0,-8vh,0); } 100% { transform: translate3d(var(--cv-drift, 20px),108vh,0); } }
-          `}</style>
-          <div aria-hidden="true" className="fixed inset-0 z-[35] pointer-events-none overflow-hidden">
-            {Array.from({ length: tvMode ? 14 : 24 }).map((_, i) => {
-              const size = 2 + ((i * 7) % 4);
-              return (
-                <span
-                  key={"copo-" + i}
-                  className="absolute top-0 rounded-full bg-white will-change-transform"
-                  style={{
-                    left: ((i * 41 + 7) % 100) + "%",
-                    width: size,
-                    height: size,
-                    opacity: 0.25 + ((i * 13) % 4) / 10,
-                    ["--cv-drift" as any]: (((i * 17) % 50) - 25) + "px",
-                    animation: "cvSnowFall " + (18 + ((i * 11) % 12)) + "s linear " + -((i * 2.3) % 28) + "s infinite",
-                  }}
-                />
-              );
-            })}
-          </div>
-        </>
-      )}
       <nav className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 sm:px-6 md:px-12 h-14 lg:h-16 bg-black/90 backdrop-blur-md border-b border-gray-900/80 gap-3">
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
           <div onClick={() => setActiveTab("inicio")} tabIndex={0} role="button" aria-label="Inicio" className="flex items-center gap-2 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-1">
@@ -6850,6 +6824,38 @@ const handleEditClick = (movie: Movie) => {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/40 to-black/60" />
               <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/60 to-transparent" />
+              {xmas && (
+                <div aria-hidden="true" data-cv="cv-nieve-portada" className="absolute inset-0 z-[5] pointer-events-none overflow-hidden">
+                  <style>{`
+                    @keyframes cvFall { 0% { transform: translate3d(0,-102%,0); } 100% { transform: translate3d(0,6%,0); } }
+                    @keyframes cvSway { 0%,100% { transform: translate3d(-14px,0,0); } 50% { transform: translate3d(14px,0,0); } }
+                  `}</style>
+                  {Array.from({ length: tvMode ? 16 : 32 }).map((_, i) => {
+                    const near = i % 3 === 0;
+                    const size = near ? 9 + ((i * 7) % 6) : 5 + ((i * 5) % 4);
+                    const fall = near ? 11 + ((i * 3) % 5) : 17 + ((i * 7) % 8);
+                    return (
+                      <span
+                        key={"copo-" + i}
+                        className="absolute top-0 h-full will-change-transform"
+                        style={{ left: ((i * 37 + 11) % 100) + "%", width: size, animation: "cvFall " + fall + "s linear " + -((i * 2.9) % fall) + "s infinite" }}
+                      >
+                        <span
+                          className="absolute bottom-0 left-0 rounded-full"
+                          style={{
+                            width: size,
+                            height: size,
+                            background: "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.55) 45%, rgba(255,255,255,0) 72%)",
+                            filter: near ? "blur(0.6px)" : "none",
+                            opacity: near ? 0.9 : 0.6,
+                            animation: "cvSway " + (3 + (i % 4)) + "s ease-in-out " + -(i % 5) + "s infinite",
+                          }}
+                        />
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
               <div className="relative z-10 px-4 sm:px-6 md:px-12 max-w-3xl w-full pb-14 pt-10">
                 <h1 className={(heroMovie.title.length > 38 ? "text-2xl sm:text-4xl md:text-5xl" : "text-3xl sm:text-5xl md:text-6xl") + " font-black tracking-tight uppercase leading-tight text-white drop-shadow-lg"}>
                   {heroMovie.title}
