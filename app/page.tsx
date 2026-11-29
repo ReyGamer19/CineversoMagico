@@ -4796,6 +4796,27 @@ const handleEditClick = (movie: Movie) => {
   ];
   const unlocked = accountUser ? BADGES.filter((b) => b.have >= b.need) : [];
   const BADGE_RANK = ["cinefilo", "resenista", "maraton", "curador", "explorador", "final", "critico", "coleccion", "aldia", "estreno", "pionero"];
+  // cv-navidad: del 1 de diciembre al 6 de enero (o con ?navidad en la dirección para probar)
+  const [xmas, setXmas] = useState(false);
+  useEffect(() => {
+    const d = new Date();
+    let on = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+    try { if (/[?&]navidad\b/.test(window.location.search)) on = true; } catch (e) {}
+    setXmas(on);
+  }, []);
+  useEffect(() => {
+    if (!xmas || !activeProfile || !activeProfile.name) return;
+    const d = new Date();
+    const key = "cv_xmas_hi_" + activeProfile.id + "_" + d.toDateString();
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) { return; }
+    const m = d.getMonth(), day = d.getDate();
+    const name = activeProfile.name;
+    const msg = m === 11 && (day === 24 || day === 25) ? "🎄 ¡Feliz Navidad, " + name + "! Gracias por ser parte de Cineverso 🎁"
+      : (m === 11 && day === 31) || (m === 0 && day === 1) ? "🎉 ¡Feliz Año Nuevo, " + name + "! Que este año venga con mucho cine 🍿"
+      : "🎄 ¡Bienvenido a la Navidad en Cineverso, " + name + "! ❄️";
+    const t = setTimeout(() => showToast(msg, 6000), 1500);
+    return () => clearTimeout(t);
+  }, [xmas, activeProfile && activeProfile.id]);
   const OWNER_BADGE = { id: "fundador", icon: "👑", name: "Fundador", desc: "Creador y dueño de Cineverso Mágico", have: 1, need: 1 };
   const topBadge = isOwner ? OWNER_BADGE : unlocked.slice().sort((a, b) => BADGE_RANK.indexOf(a.id) - BADGE_RANK.indexOf(b.id))[0];
   // Aviso cuando se desbloquea un logro nuevo
@@ -6520,10 +6541,45 @@ const handleEditClick = (movie: Movie) => {
         </div>
       )}
       {/* Navegación Superior Optimizada para Smart TV */}
+      {xmas && !isPlaying && (
+        <>
+          <style>{`
+            @keyframes cvSnowFall { 0% { transform: translate3d(0,-8vh,0); } 100% { transform: translate3d(var(--cv-drift, 20px),108vh,0); } }
+          `}</style>
+          <div aria-hidden="true" className="fixed inset-0 z-[35] pointer-events-none overflow-hidden">
+            {Array.from({ length: tvMode ? 14 : 24 }).map((_, i) => {
+              const size = 2 + ((i * 7) % 4);
+              return (
+                <span
+                  key={"copo-" + i}
+                  className="absolute top-0 rounded-full bg-white will-change-transform"
+                  style={{
+                    left: ((i * 41 + 7) % 100) + "%",
+                    width: size,
+                    height: size,
+                    opacity: 0.25 + ((i * 13) % 4) / 10,
+                    ["--cv-drift" as any]: (((i * 17) % 50) - 25) + "px",
+                    animation: "cvSnowFall " + (18 + ((i * 11) % 12)) + "s linear " + -((i * 2.3) % 28) + "s infinite",
+                  }}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
       <nav className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 sm:px-6 md:px-12 h-14 lg:h-16 bg-black/90 backdrop-blur-md border-b border-gray-900/80 gap-3">
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
           <div onClick={() => setActiveTab("inicio")} tabIndex={0} role="button" aria-label="Inicio" className="flex items-center gap-2 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-1">
-            <img src="/icons/icon-192.png" alt="CV" className="shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg" />
+            <span className="relative shrink-0 inline-block">
+              <img src="/icons/icon-192.png" alt="CV" className="shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg" />
+              {xmas && (
+                <svg aria-hidden="true" viewBox="0 0 40 32" className="absolute -top-3 -left-2 w-7 h-6 sm:w-8 sm:h-7 -rotate-12 pointer-events-none drop-shadow">
+                  <path d="M4 24 C8 10 18 3 30 5 C34 6 37 10 36 15 C32 11 26 11 22 14 C18 17 17 21 18 24 Z" fill="#dc2626" />
+                  <rect x="2" y="22" width="20" height="7" rx="3.5" fill="#f8fafc" />
+                  <circle cx="36" cy="16" r="3.6" fill="#f8fafc" />
+                </svg>
+              )}
+            </span>
             <span className="whitespace-nowrap text-base sm:text-xl xl:text-2xl font-black tracking-wide bg-gradient-to-r from-green-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent flex items-center gap-1.5">
               Cineverso Magico <Sparkle className="hidden sm:block w-4 h-4 text-emerald-400 animate-pulse" />
             </span>
