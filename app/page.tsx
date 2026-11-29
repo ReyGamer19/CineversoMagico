@@ -4000,7 +4000,18 @@ const handleEditClick = (movie: Movie) => {
   setEpSeason(String(last ? last.season : 1));
   setEpNumber(String(last ? last.number + 1 : 1));
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  // cv-ir-a-corregir: lleva directo al formulario de edición, al campo del enlace
+  setTimeout(() => {
+    const form = document.getElementById("cv-form-editar");
+    if (!form) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    const field = (form.querySelector('[data-cv="cv-campo-opcional"]') || form.querySelector('input[placeholder*="archive"]')) as HTMLInputElement | null;
+    if (field) {
+      field.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => { try { field.focus({ preventScroll: true }); } catch (e) {} }, 500);
+    } else form.scrollIntoView({ behavior: "smooth", block: "start" });
+    form.style.boxShadow = "0 0 0 4px rgba(250,204,21,.7)";
+    setTimeout(() => { form.style.boxShadow = ""; }, 1800);
+  }, 80);
 };
 
 
@@ -7567,7 +7578,7 @@ const handleEditClick = (movie: Movie) => {
                     <div key={"li-" + i} className="flex items-center gap-2 flex-wrap bg-black/30 rounded-xl px-3 py-2">
                       <span className="text-xs text-white font-bold flex-1 min-w-[140px]">{it.title} <span className="text-gray-400 font-normal">· {it.where}</span></span>
                       <span className="text-[11px] text-red-300">{it.reason}</span>
-                      {mv && <button onClick={() => { handleEditClick(mv); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }} className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer px-2 py-1 rounded focus:outline-none focus:ring-2 focus:ring-green-500">Corregir</button>}
+                      {mv && <button onClick={() => { handleEditClick(mv); }} className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer px-2 py-1 rounded focus:outline-none focus:ring-2 focus:ring-green-500">Corregir</button>}
                     </div>
                   );
                 })}
@@ -7577,7 +7588,7 @@ const handleEditClick = (movie: Movie) => {
           )}
 
           {adminSection === "catalogo" && (
-          <div className="bg-[#0f0f0f] border border-green-500/30 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6">
+          <div id="cv-form-editar" className="bg-[#0f0f0f] border border-green-500/30 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6 scroll-mt-20 transition-shadow">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-900 gap-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-green-500/10 rounded-2xl text-green-400 border border-green-500/20">
